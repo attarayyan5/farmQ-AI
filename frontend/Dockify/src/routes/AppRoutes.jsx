@@ -1,0 +1,52 @@
+import { Routes, Route } from "react-router-dom";
+
+import Login from "../pages/auth/Login";
+import Register from "../pages/auth/Register";
+
+import Dashboard from "../pages/Dashboard";
+import Admin from "../pages/Admin";
+// import NotFound from "../pages/NotFound";
+
+import ProtectedRoute from "./ProtectedRoute";
+import AdminRoute from "./AdminRoute";
+
+import Navbar from "../components/Navbar";
+
+import React from 'react'
+
+const AppRoutes = () => {
+    return (
+        <Routes>
+            <Route path='/' element={
+                <Login/>}/>
+            <Route path="/login" element={
+                <Login />
+                } />
+
+        <Route path='/register' element={<Register/>}/>
+
+            <Route
+                path="/dashboard"
+                element={
+                    <ProtectedRoute>
+                        <Navbar />
+                        <Dashboard />
+                    </ProtectedRoute>
+                }
+            />
+
+            <Route path='/admin' element={
+                
+                    <AdminRoute>
+                        <Navbar/>
+                        <Admin/>
+                    </AdminRoute>
+
+            } />
+
+
+        </Routes>
+)
+}
+
+export default AppRoutes;

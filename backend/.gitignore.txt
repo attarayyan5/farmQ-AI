@@ -1,0 +1,70 @@
+# Dependencies
+node_modules/
+
+# Environment Variables
+.env
+.env.*
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage
+coverage/
+
+# Cache
+.cache/
+.eslintcache
+
+# Uploads (if storing locally)
+uploads/
+public/uploads/
+
+# Temporary Files
+tmp/
+temp/
+*.tmp
+
+# Build
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Database
+*.sqlite
+*.sqlite3
+
+# Certificates
+*.pem
+*.key
+*.crt
+
+# Firebase
+firebase-adminsdk*.json
+
+# Email Credentials
+credentials.json
+
+# Misc
+.nyc_output/
+
+# Lock Files (Optional)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
