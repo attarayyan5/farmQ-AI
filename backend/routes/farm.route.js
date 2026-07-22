@@ -1,18 +1,25 @@
-import express from 'express'
-const router=express.Router();
+import express from "express";
 
-import { createFarm,getMyFarm,updateFarm,deleteFarm } from "../controller/farm.controller.js";
-import { protect } from '../middleware/auth.middleware.js';
-/**
- * create farm
- */
+import {
+    sendFarmOTP,
+    verifyFarmOTP,
+    getMyFarm,
+    updateFarm,
+    deleteFarm,
+} from "../controller/farm.controller.js";
 
-router.post('/createFarm',protect,createFarm);
+import { protect } from "../middleware/auth.middleware.js";
 
-router.get('/getMyFarm',protect,getMyFarm);
+const router = express.Router();
 
-router.put('/updateFarm',protect,updateFarm);
+router.post("/sendFarmOTP", protect, sendFarmOTP);
 
-router.delete('/deleteFarm',protect,deleteFarm);
+router.post("/verifyFarmOTP", protect, verifyFarmOTP);
+
+router.get("/getMyFarm", protect, getMyFarm);
+
+router.put("/updateFarm", protect, updateFarm);
+
+router.delete("/deleteFarm", protect, deleteFarm);
 
 export default router;

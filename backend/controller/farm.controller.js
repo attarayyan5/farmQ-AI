@@ -1,4 +1,13 @@
-import Farm from '../models/farm.model.js'
+import Farm from "../models/farm.model.js";
+import User from "../models/user.model.js";
+import FarmOTP from "../models/farmOtp.model.js";
+
+import { generateOTP } from "../util/generateOTP.js";
+
+import sendEmail from "../services/sendEmail.js";
+
+import farmOTPEmail from "../services/templates/farmOTPEmail.js";
+
 
 
 /**
@@ -77,6 +86,230 @@ export const createFarm=async(req,res)=>{
  * @route   GET /api/farm/getFarm
  * @access  Private (Farmer)
  */
+export const sendFarmOTP = async (req, res) => {
+
+    try {
+
+        const user = await User.findById(req.user.userId);
+
+        if (!user) {
+
+            return res.status(404).json({
+                success: false,
+                message: "User not found",
+            });
+
+        }
+
+        const alreadyExists = await Farm.findOne({
+            owner: user._id,
+        });
+
+        if (alreadyExists) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Farm already registered.",
+            });
+
+        }
+
+        await FarmOTP.deleteMany({
+            email: user.email,
+        });
+
+        const otp = generateOTP();
+
+        await FarmOTP.create({
+
+            email: user.email,
+
+            otp,
+
+            expiresAt: new Date(
+                Date.now() + 5 * 60 * 1000
+            ),
+
+        });
+
+        await sendEmail({
+
+            to: user.email,
+
+            subject: "Verify Your Farm Registration",
+
+            html: farmOTPEmail(
+                user.username,
+                otp
+            ),
+
+        });
+
+        return res.status(200).json({
+
+            success: true,
+
+            message:
+                "OTP sent successfully to your email.",
+
+        });
+
+    } catch (error) {
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: error.message,
+
+        });
+
+    }
+
+};
+
+export const verifyFarmOTP = async (req, res) => {
+
+    try {
+
+        const {
+
+            otp,
+
+            farmName,
+
+            crop,
+
+            state,
+
+            district,
+
+            village,
+
+            area,
+
+            areaUnit,
+
+            soilType,
+
+            irrigationType,
+
+            latitude,
+
+            longitude,
+
+        } = req.body;
+
+        const user = await User.findById(
+            req.user.userId
+        );
+
+        const otpRecord =
+            await FarmOTP.findOne({
+
+                email: user.email,
+
+            });
+
+        if (!otpRecord) {
+
+            return res.status(404).json({
+
+                success: false,
+
+                message: "OTP not found.",
+
+            });
+
+        }
+
+        if (
+            otpRecord.expiresAt <
+            new Date()
+        ) {
+
+            await FarmOTP.deleteOne({
+                _id: otpRecord._id,
+            });
+
+            return res.status(400).json({
+
+                success: false,
+
+                message: "OTP expired.",
+
+            });
+
+        }
+
+if (String(otpRecord.otp) !== String(otp).trim()) {
+    return res.status(400).json({
+        success: false,
+        message: "Invalid OTP"
+    });
+}
+
+console.log("Entered OTP:", otp);
+console.log("DB OTP:", otpRecord.otp);
+console.log("Entered Type:", typeof otp);
+console.log("DB Type:", typeof otpRecord.otp);
+
+        const farm = await Farm.create({
+
+            owner: user._id,
+
+            farmName,
+
+            crop,
+
+            state,
+
+            district,
+
+            village,
+
+            area,
+
+            areaUnit,
+
+            soilType,
+
+            irrigationType,
+
+            latitude,
+
+            longitude,
+
+        });
+
+        await FarmOTP.deleteOne({
+            _id: otpRecord._id,
+        });
+
+        return res.status(201).json({
+
+            success: true,
+
+            message:
+                "Farm Registered Successfully",
+
+            farm,
+
+        });
+
+    } catch (error) {
+
+        return res.status(500).json({
+
+            success: false,
+
+            message: error.message,
+
+        });
+
+    }
+
+};
 
 export const getMyFarm=async(req,res)=>{
     try {
@@ -123,14 +356,16 @@ export const updateFarm=async(req,res)=>{
         }
 
         const updatedFarm=await Farm.findByIdAndUpdate(farm._id,req.body,{
-            new:true,
+            returnDocument: "after",
         })
-
+        console.log(updatedFarm)
         return res.status(200).json({
             success: true,
             message: "Farm updated successfully.",
             farm: updatedFarm,
         });
+
+        
     } catch (error) {
         res.status(500).json({
             success:false,

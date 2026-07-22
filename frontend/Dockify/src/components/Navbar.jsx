@@ -53,7 +53,7 @@ const Navbar = () => {
                     {user.role === "farmer" && (
                         <>
                             <Link to="/dashboard">Dashboard</Link>
-                            <Link to="/farm">My Farm</Link>
+                            <Link to="/myFarm">My Farm</Link>
                             <Link to="/disease">Disease Detection</Link>
                             <Link to="/weather">Weather</Link>
                             <Link to="/market">Market Prices</Link>

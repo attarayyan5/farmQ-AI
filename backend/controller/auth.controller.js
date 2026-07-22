@@ -4,7 +4,7 @@ import { generateAccessToken,generateRefreshToken } from '../util/generateToken.
 import jwt from 'jsonwebtoken'
 import config from '../config/config.js'
 
-import { sendEmail } from '../services/sendEmail.js';
+import  sendEmail  from '../services/sendEmail.js';
 import welcomeEmail from '../services/templates/welcomeEmail.js';
 
 export const register=async(req,res)=>{

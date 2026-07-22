@@ -13,6 +13,7 @@ import AdminRoute from "./AdminRoute";
 import Navbar from "../components/Navbar";
 
 import React from 'react'
+import MyFarm from "../pages/farm/MyFarm";
 
 const AppRoutes = () => {
     return (
@@ -34,6 +35,10 @@ const AppRoutes = () => {
                     </ProtectedRoute>
                 }
             />
+            <Route path='/myFarm' element={<ProtectedRoute>
+                        <Navbar />
+                        <MyFarm/>
+                </ProtectedRoute>}/>
 
             <Route path='/admin' element={
                 
