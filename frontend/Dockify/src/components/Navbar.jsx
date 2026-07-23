@@ -146,7 +146,7 @@ const Navbar = () => {
             </div>
             <div className="hidden sm:block leading-tight">
               <h1 className="font-bold text-lg text-gray-900 tracking-tight">
-                Dockyfy AI
+                FarmQ Ai
               </h1>
               <p className="text-[11px] text-gray-500 font-medium">
                 Smart Agriculture Platform
