@@ -200,7 +200,7 @@ const Navbar = () => {
                   <div className="h-9 w-9 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
                     <Sprout className="text-white" size={20} />
                   </div>
-                  <span className="font-bold text-lg tracking-tight text-white">Dockyfy AI</span>
+                  <span className="font-bold text-lg tracking-tight text-white">FarmQ Ai</span>
                 </div>
                 <button
                   onClick={() => setIsSidebarOpen(false)}
