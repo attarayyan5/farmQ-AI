@@ -1,6 +1,6 @@
 import User from '../models/user.model.js';
 import { generateAccessToken,generateRefreshToken } from '../util/generateToken.js';
-
+import Farm from '../models/farm.model.js';
 import jwt from 'jsonwebtoken'
 import config from '../config/config.js'
 
@@ -133,6 +133,31 @@ export const login=async(req,res)=>{
         });
 
 
+
+    }catch(error){
+        res.status(500).json({
+            message:error.message
+        })
+    }
+
+}
+
+export const profile=async(req,res)=>{
+    try {
+        const user=await User.findById(req.user.userId);
+        const farm=await Farm.findOne({owner:req.user.userId})
+        if(!user){
+            return res.status(401).json({
+                message:"User Not Found"
+            })
+        }
+        const farmName=farm.farmName
+        res.status(200).json({
+            success:true,
+            user,
+            farmName
+            
+        })
 
     }catch(error){
         res.status(500).json({

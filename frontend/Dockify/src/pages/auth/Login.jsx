@@ -358,7 +358,7 @@ const Login = () => {
 
                   <Link
                     to="/forgot-password"
-                    className="text-sm font-medium text-green-700 hover:text-green-900"
+                    className="text-sm font-medium  cursor-pointer active:scale-95 text-green-700 hover:text-green-900"
                   >
                     Forgot Password?
                   </Link>
@@ -385,7 +385,7 @@ const Login = () => {
                   py-4
                   font-semibold
                   text-white
-                  shadow-xl
+                  shadow-xl cursor-pointer active:scale-95  
                   transition
                   hover:shadow-green-300/50
                   "
@@ -428,7 +428,7 @@ const Login = () => {
                     className="
                     w-full
                     rounded-2xl
-                    border
+                    border cursor-pointer active:scale-95 
                     border-green-200
                     bg-green-50
                     py-4

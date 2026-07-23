@@ -3,7 +3,10 @@ import User from "../models/user.model.js";
 import FarmOTP from "../models/farmOtp.model.js";
 
 import { generateOTP } from "../util/generateOTP.js";
+import farmCreatedEmail from "../services/templates/farmCreatedEmail.js";
 
+import farmDeletedEmail from "../services/templates/farmDeletedEmail.js";
+import farmUpdatedEmail from "../services/templates/farmUpdatedEmail.js";
 import sendEmail from "../services/sendEmail.js";
 
 import farmOTPEmail from "../services/templates/farmOTPEmail.js";
@@ -296,6 +299,15 @@ console.log("DB Type:", typeof otpRecord.otp);
             farm,
 
         });
+        try {
+    await sendEmail({
+        to: user.email,
+        subject: "🌾 Welcome to SmartFarm AI",
+        html: farmCreatedEmail(user,farm),
+    });
+} catch (err) {
+    console.log("Welcome Email:", err.message);
+}
 
     } catch (error) {
 
@@ -343,36 +355,49 @@ export const getMyFarm=async(req,res)=>{
  */
 
 
-export const updateFarm=async(req,res)=>{
+export const updateFarm = async (req, res) => {
     try {
-        const farm=await Farm.findOne({owner:req.user.userId});
 
-        if(!farm){
-            return res.status(401).json({
-                success:false,
-                message:"Farm not found"
-            
-            })
+        console.log("User:", req.user);
+        console.log("Request Body:", req.body);
+
+        const updatedFarm = await Farm.findOneAndUpdate(
+            { owner: req.user.userId },
+            {
+                $set: req.body,
+            },
+            {
+                returnDocument: "after",
+                runValidators: true,
+            }
+        );
+
+        if (!updatedFarm) {
+            return res.status(404).json({
+                success: false,
+                message: "Farm not found",
+            });
         }
 
-        const updatedFarm=await Farm.findByIdAndUpdate(farm._id,req.body,{
-            returnDocument: "after",
-        })
-        console.log(updatedFarm)
+        console.log("Updated Farm:", updatedFarm);
+
         return res.status(200).json({
             success: true,
-            message: "Farm updated successfully.",
+            message: "Farm updated successfully",
             farm: updatedFarm,
         });
 
-        
     } catch (error) {
-        res.status(500).json({
-            success:false,
-            message:error.message
-        })
+
+        console.error(error);
+
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+        });
+
     }
-}
+};
 
 
 /***

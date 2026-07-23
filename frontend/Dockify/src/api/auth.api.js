@@ -35,3 +35,10 @@ export const refreshAccessToken = async () => {
     const response = await api.post("/auth/refresh-token");
     return response.data;
 };
+
+//User Profile
+
+export const profile=async()=>{
+    const response=await api.get('/auth/profile');
+    return response.data
+}

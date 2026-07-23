@@ -36,7 +36,7 @@ export const getMyFarm=async()=>{
 // Update Farm
 // ==============================
 export const updateFarm=async(userData)=>{
-    const response= await api.put('/farm/updateFarm');
+    const response= await api.put('/farm/updateFarm',userData);
     return response.data;
 }
 

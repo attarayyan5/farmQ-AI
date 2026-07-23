@@ -14,6 +14,7 @@ import Navbar from "../components/Navbar";
 
 import React from 'react'
 import MyFarm from "../pages/farm/MyFarm";
+import EditFarm from "../pages/farm/EditFarm";
 
 const AppRoutes = () => {
     return (
@@ -39,6 +40,10 @@ const AppRoutes = () => {
                         <Navbar />
                         <MyFarm/>
                 </ProtectedRoute>}/>
+            <Route path='/editFarm' element={<ProtectedRoute>
+                        <Navbar />
+                        <EditFarm/>
+                </ProtectedRoute>}/>                
 
             <Route path='/admin' element={
                 

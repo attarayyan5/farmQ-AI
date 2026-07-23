@@ -69,7 +69,7 @@ const Register = () => {
             formData.password !==
             formData.confirmPassword
         ) {
-            
+
 
             dispatch(
                 setError("Passwords do not match")
@@ -110,41 +110,41 @@ const Register = () => {
                 navigate("/super-admin");
             } else {
                 await successAlert(
-                "Registration Successful",
-            "Your SmartFarm AI account has been created successfully."
+                    "Registration Successful",
+                    "Your SmartFarm AI account has been created successfully."
                 );
                 navigate("/dashboard");
             }
 
         } catch (error) {
 
-    const message =
-        error.response?.data?.message ||
-        "Registration Failed";
+            const message =
+                error.response?.data?.message ||
+                "Registration Failed";
 
-    dispatch(setError(message));
+            dispatch(setError(message));
 
-    if (
-        message.toLowerCase().includes("already")
-    ) {
+            if (
+                message.toLowerCase().includes("already")
+            ) {
 
-        const result =
-            await alreadyExistsAlert();
+                const result =
+                    await alreadyExistsAlert();
 
-        if (result.isConfirmed) {
-            navigate("/login");
-        }
+                if (result.isConfirmed) {
+                    navigate("/login");
+                }
 
-    } else {
+            } else {
 
-        await errorAlert(
-            "Registration Failed",
-            message
-        );
+                await errorAlert(
+                    "Registration Failed",
+                    message
+                );
 
-    }
+            }
 
-} finally {
+        } finally {
 
             dispatch(setLoading(false));
 
@@ -306,7 +306,7 @@ const Register = () => {
                         </div>
 
                     </div>
-                                        {/* RIGHT SIDE */}
+                    {/* RIGHT SIDE */}
 
                     <div className="flex items-center justify-center p-8 md:p-14">
 
@@ -559,7 +559,7 @@ const Register = () => {
                                     />
 
                                 </div>
-                                                                {/* Register Button */}
+                                {/* Register Button */}
 
                                 <motion.button
                                     whileHover={{
@@ -571,7 +571,7 @@ const Register = () => {
                                     type="submit"
                                     className="
                                     w-full
-                                    rounded-2xl
+                                    rounded-2xl cursor-pointer active:scale-95
                                     bg-gradient-to-r
                                     from-green-600
                                     via-emerald-500
@@ -623,8 +623,9 @@ const Register = () => {
                                         type="button"
                                         className="
                                         w-full
-                                        rounded-2xl
-                                        border
+                                        rounded-2xl 
+                                        border cursor-pointer
+                                        hover:scale-105 active:scale-95 
                                         border-green-200
                                         bg-green-50
                                         py-4
@@ -643,7 +644,7 @@ const Register = () => {
 
                             <p className="mt-10 text-center text-sm text-gray-400">
 
-                                © {new Date().getFullYear()} SmartFarm AI
+                                © {new Date().getFullYear()} FarmQ AI
 
                                 <br />
 
