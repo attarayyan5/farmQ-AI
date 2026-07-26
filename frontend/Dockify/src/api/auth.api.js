@@ -42,3 +42,30 @@ export const profile=async()=>{
     const response=await api.get('/auth/profile');
     return response.data
 }
+
+//update User Profile
+export const updateProfile=async(userData)=>{
+    const response=await api.post('/auth/updateProfile',userData)
+
+    return response.data
+}
+
+//upload Profile Image 
+
+export const uploadProfileImage = async (
+    formData
+) => {
+
+    const response = await api.put(
+        "/auth/uploadProfile",
+        formData,
+        {
+            headers: {
+                "Content-Type":
+                    "multipart/form-data",
+            },
+        }
+    );
+
+    return response.data;
+};

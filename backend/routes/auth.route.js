@@ -1,9 +1,11 @@
 import express from 'express'
 const router=express.Router();
-import { register,login,refreshAccessToken,logout,getMe,profile } from '../controller/auth.controller.js';
+import { register,login,refreshAccessToken,logout,getMe,profile,updateProfile ,uploadProfileImage} from '../controller/auth.controller.js';
 import { addWorker } from '../controller/worker.controller.js';
 
 import { protect, isAdmin } from '../middleware/auth.middleware.js';
+
+import upload from "../middleware/multer.middleware.js";
 
 
 /**
@@ -42,4 +44,12 @@ router.get('/me',protect,getMe);
 
 router.get('/profile',protect,profile)
 
+router.put('/updateProfile',protect,updateProfile)
+
+router.put(
+    "/uploadProfile",
+    protect,
+    upload.single("profile"),
+    uploadProfileImage
+);
 export default router;

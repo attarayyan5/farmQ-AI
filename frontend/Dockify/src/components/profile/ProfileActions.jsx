@@ -3,7 +3,9 @@ import { useDispatch } from "react-redux";
 import { LogOut, Pencil, ChevronRight, AlertTriangle } from "lucide-react";
 import { logout } from "../../features/authThunk";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 
+import { updateProfile } from "../../features/profileActions";
 function ActionButton({
   icon: Icon,
   title,
@@ -97,7 +99,7 @@ export default function ProfileActions({ onEdit }) {
           title="Coming Soon"
           description="Change Password feature will be available soon."
           color="from-amber-500 to-orange-600"
-          disabled
+          
           delay={80}
         />
 

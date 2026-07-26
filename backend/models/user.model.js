@@ -26,7 +26,16 @@ const userSchema=new mongoose.Schema({
     refreshToken: {
         type: String,
         default:null
-    }
+    },
+    profileImage: {
+    type: String,
+    default: "",
+},
+
+profileImageId: {
+    type: String,
+    default: "",
+},
 },{timestamps:true})
 
 userSchema.pre("save",async function(next){

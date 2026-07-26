@@ -25,7 +25,7 @@ export default function EditProfileModal({
   useEffect(() => {
     if (user) {
       setForm({
-        name: user.name || "",
+        username: user.username || "",
         email: user.email || "",
         phone: user.phone || "",
         state: user.state || "",
@@ -123,10 +123,10 @@ export default function EditProfileModal({
             <InputField
               icon={User}
               label="Full Name"
-              name="name"
-              value={form.name}
+              name="username"
+              value={form.username}
               onChange={handleChange}
-              error={errors.name}
+              error={errors.username}
             />
 
             {/* Email */}

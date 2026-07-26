@@ -10,6 +10,11 @@ import config from "../config/config.js";
 import sendEmail from "../services/sendEmail.js";
 import welcomeEmail from "../services/templates/welcomeEmail.js";
 
+import {
+    uploadImage,
+    deleteImage,
+} from "../services/imagekit.service.js";
+
 export const register = async (req, res) => {
   try {
     const { username, email, password, phone } = req.body;
@@ -163,6 +168,132 @@ export const profile = async (req, res) => {
       message: error.message,
     });
   }
+};
+
+export const updateProfile = async (req, res) => {
+    try {
+
+        const {
+            username,
+            phone,
+        } = req.body;
+
+        const user = await User.findById(req.user.userId);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found",
+            });
+        }
+
+        // Username already taken
+        if (username && username !== user.username) {
+
+            const exists = await User.findOne({ username });
+
+            if (exists) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Username already exists.",
+                });
+            }
+
+            user.username = username;
+        }
+
+        // Phone already taken
+        if (phone && phone !== user.phone) {
+
+            const exists = await User.findOne({ phone });
+
+            if (exists) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Phone number already exists.",
+                });
+            }
+
+            user.phone = phone;
+        }
+
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Profile updated successfully.",
+            user,
+        });
+
+    } catch (error) {
+
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+        });
+
+    }
+};
+
+export const uploadProfileImage = async (
+    req,
+    res
+) => {
+    try {
+
+        if (!req.file) {
+            return res.status(400).json({
+                success: false,
+                message: "Please upload an image.",
+            });
+        }
+
+        const user = await User.findById(
+            req.user.userId
+        );
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found.",
+            });
+        }
+
+        // Delete previous image
+        if (user.profileImageId) {
+            await deleteImage(
+                user.profileImageId
+            );
+        }
+
+        // Upload new image
+        const uploaded = await uploadImage(
+            req.file.buffer,
+            `profile-${Date.now()}`,
+            "/SmartFarmAI/Profile"
+        );
+
+        user.profileImage = uploaded.url;
+        user.profileImageId = uploaded.fileId;
+
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            message:
+                "Profile image uploaded successfully.",
+            profileImage: uploaded.url,
+            user,
+        });
+
+    } catch (error) {
+
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+        });
+
+    }
 };
 
 export const refreshAccessToken = async (req, res) => {
