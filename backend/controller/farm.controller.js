@@ -20,9 +20,9 @@ import farmOTPEmail from "../services/templates/farmOTPEmail.js";
  */
 
 
-export const createFarm=async(req,res)=>{
+export const createFarm = async (req, res) => {
     try {
-        const { 
+        const {
             farmName,
             crop,
             state,
@@ -33,53 +33,53 @@ export const createFarm=async(req,res)=>{
             soilType,
             irrigationType,
             latitude,
-            longitude,}=req.body;
+            longitude, } = req.body;
 
 
-            if(!farmName || !crop || !state || !district || !village || !area){
-                return res.status(400).json({
-                    success:false,
-                    message:"All fields are required"
-                })
-            }
-
-            const existsFarm=await Farm.findOne({owner:req.user.userId});
-
-            if(existsFarm){
-                return res.status(400).json({
-                    success:false,
-                    message:"Farm already exists"
-                })
-            }
-
-            const farm=await Farm.create({
-                owner:req.user.userId,
-                farmName,
-                crop,
-                state,
-                district,
-                village,
-                area,
-                areaUnit,
-                soilType,
-                irrigationType,
-                latitude,
-                longitude,
+        if (!farmName || !crop || !state || !district || !village || !area) {
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required"
             })
+        }
 
-            return res.status(201).json({
-                success:true,
-                message:"Farm Registered successfully",
-                farm
+        const existsFarm = await Farm.findOne({ owner: req.user.userId });
+
+        if (existsFarm) {
+            return res.status(400).json({
+                success: false,
+                message: "Farm already exists"
             })
+        }
+
+        const farm = await Farm.create({
+            owner: req.user.userId,
+            farmName,
+            crop,
+            state,
+            district,
+            village,
+            area,
+            areaUnit,
+            soilType,
+            irrigationType,
+            latitude,
+            longitude,
+        })
+
+        return res.status(201).json({
+            success: true,
+            message: "Farm Registered successfully",
+            farm
+        })
 
 
 
 
     } catch (error) {
         return res.status(500).json({
-            success:false,
-            message:error.message
+            success: false,
+            message: error.message
         })
     }
 }
@@ -245,17 +245,17 @@ export const verifyFarmOTP = async (req, res) => {
 
         }
 
-if (String(otpRecord.otp) !== String(otp).trim()) {
-    return res.status(400).json({
-        success: false,
-        message: "Invalid OTP"
-    });
-}
+        if (String(otpRecord.otp) !== String(otp).trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid OTP"
+            });
+        }
 
-console.log("Entered OTP:", otp);
-console.log("DB OTP:", otpRecord.otp);
-console.log("Entered Type:", typeof otp);
-console.log("DB Type:", typeof otpRecord.otp);
+        console.log("Entered OTP:", otp);
+        console.log("DB OTP:", otpRecord.otp);
+        console.log("Entered Type:", typeof otp);
+        console.log("DB Type:", typeof otpRecord.otp);
 
         const farm = await Farm.create({
 
@@ -289,6 +289,18 @@ console.log("DB Type:", typeof otpRecord.otp);
             _id: otpRecord._id,
         });
 
+        // ====Send OTP FOR FARM REG=====
+
+        try {
+            await sendEmail({
+                to: user.email,
+                subject: "🌾 Farm Registered to FarmQ AI",
+                html: farmCreatedEmail(user, farm),
+            });
+        } catch (err) {
+            console.log("Farm Create Email Email:", err.message);
+        }
+
         return res.status(201).json({
 
             success: true,
@@ -299,15 +311,10 @@ console.log("DB Type:", typeof otpRecord.otp);
             farm,
 
         });
-        try {
-    await sendEmail({
-        to: user.email,
-        subject: "🌾 Welcome to SmartFarm AI",
-        html: farmCreatedEmail(user,farm),
-    });
-} catch (err) {
-    console.log("Welcome Email:", err.message);
-}
+
+
+
+
 
     } catch (error) {
 
@@ -323,14 +330,15 @@ console.log("DB Type:", typeof otpRecord.otp);
 
 };
 
-export const getMyFarm=async(req,res)=>{
+export const getMyFarm = async (req, res) => {
     try {
-        const farm=await Farm.findOne({owner:req.user.userId});
+        const farm = await Farm.findOne({ owner: req.user.userId });
 
-        if(!farm){
-            return res.status(404).json({
-                success:false,
-                message:"Farm not found"
+        if (!farm) {
+            return res.status(200).json({
+                success: true,
+                farm:null,
+                message: "Farm not found"
             })
         }
 
@@ -340,10 +348,10 @@ export const getMyFarm=async(req,res)=>{
         });
 
 
-} catch (error) {
+    } catch (error) {
         res.status(500).json({
-            success:false,
-            message:error.message
+            success: false,
+            message: error.message
         })
     }
 }
@@ -371,6 +379,9 @@ export const updateFarm = async (req, res) => {
                 runValidators: true,
             }
         );
+        const user = await User.findById(
+            req.user.userId
+        );
 
         if (!updatedFarm) {
             return res.status(404).json({
@@ -378,8 +389,18 @@ export const updateFarm = async (req, res) => {
                 message: "Farm not found",
             });
         }
+        // =====EMAIL FOR UPDATED FARM==========
+        try {
+            await sendEmail({
+                to: user.email,
+                subject: "🌾 Your Farm Updated to FarmQ AI",
+                html: farmUpdatedEmail(user, updatedFarm),
+            });
+            console.log("Sent Updatye Email")
+        } catch (err) {
+            console.log("Farm Update Email Email:", err.message);
+        }
 
-        console.log("Updated Farm:", updatedFarm);
 
         return res.status(200).json({
             success: true,
@@ -406,29 +427,43 @@ export const updateFarm = async (req, res) => {
  * @access Farmer
  */
 
-export const deleteFarm=async(req,res)=>{
+export const deleteFarm = async (req, res) => {
     try {
-        const farm=await Farm.findOne({owner:req.user.userId});
+        const farm = await Farm.findOne({ owner: req.user.userId });
 
-        if(!farm){
+        const user = await User.findById(
+            req.user.userId
+        );
+        if (!farm) {
             return res.status(401).json({
-                success:false,
-                message:"Farm not found"
-            
+                success: false,
+                message: "Farm not found"
+
             })
         }
 
         await Farm.findByIdAndDelete(farm._id);
 
+        // ========== Farm Deleted Email==========
+        try {
+            await sendEmail({
+                to: user.email,
+                subject: "🌾 Farm Registered to FarmQ AI",
+                html: farmDeletedEmail(user, farm),
+            });
+        } catch (err) {
+            console.log("Farm Create Email Email:", err.message);
+        }
+
         return res.status(200).json({
-            success:true,
-            message:"Farm deleted successfully"
+            success: true,
+            message: "Farm deleted successfully"
         })
 
     } catch (error) {
         res.status(500).json({
-            success:false,
-            message:error.message
+            success: false,
+            message: error.message
         })
     }
 }

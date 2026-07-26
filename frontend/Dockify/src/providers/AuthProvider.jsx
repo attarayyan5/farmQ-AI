@@ -13,38 +13,38 @@ const AuthProvider = ({ children }) => {
     const dispatch = useDispatch();
 
     useEffect(() => {
-        const checkAuth = async () => {
-            const token = localStorage.getItem("accessToken");
-
-            // No access token
-            if (!token) {
-                dispatch(setLoading(false));
-                return;
-            }
-
+        const loadUser = async () => {
             dispatch(setLoading(true));
 
             try {
-                const res = await getCurrentUser();
+                const token = localStorage.getItem("accessToken");
 
-                console.log("CUrrent User", res);
+                // User hasn't logged in yet
+                if (!token) {
+                    dispatch(setLoading(false));
+                    return;
+                }
+
+                // Axios interceptor will refresh token automatically
+                // if it has expired.
+                const res = await getCurrentUser();
 
                 dispatch(setUser(res.user));
             } catch (error) {
-                console.error(error);
+                console.error("Auth Error:", error);
 
+                // Refresh token also failed
                 localStorage.removeItem("accessToken");
-
                 dispatch(logout());
             } finally {
                 dispatch(setLoading(false));
             }
         };
 
-        checkAuth();
+        loadUser();
     }, [dispatch]);
 
-    return <>{children}</>;
+    return children;
 };
 
 export default AuthProvider;

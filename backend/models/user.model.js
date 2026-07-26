@@ -17,6 +17,15 @@ const userSchema=new mongoose.Schema({
         type:String,
         required:[true,"PASSWORD IS REQUIRED"]
     },
+    profileImage: {
+    type: String,
+    default: "",
+},
+
+profileImageId: {
+    type: String,
+    default: "",
+},
     role: {
         type: String,
         enum: ["super-admin", "admin", "farmer"],

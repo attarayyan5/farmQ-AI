@@ -2,33 +2,21 @@ import axios from "axios";
 
 const api = axios.create({
     baseURL: "/api",
-    timeout: 15000,
     withCredentials: true,
     headers: {
         "Content-Type": "application/json",
     },
 });
 
-// ======================================
-// REQUEST INTERCEPTOR
-// ======================================
+api.interceptors.request.use((config) => {
+    const token = localStorage.getItem("accessToken");
 
-api.interceptors.request.use(
-    (config) => {
-        const token = localStorage.getItem("accessToken");
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
 
-        if (token) {
-            config.headers.Authorization = `Bearer ${token}`;
-        }
-
-        return config;
-    },
-    (error) => Promise.reject(error)
-);
-
-// ======================================
-// RESPONSE INTERCEPTOR
-// ======================================
+    return config;
+});
 
 api.interceptors.response.use(
     (response) => response,
@@ -36,18 +24,15 @@ api.interceptors.response.use(
     async (error) => {
         const originalRequest = error.config;
 
-        // No response from server
         if (!error.response) {
             return Promise.reject(error);
         }
 
-        // Do NOT refresh for authentication routes
         const isAuthRoute =
             originalRequest.url.includes("/auth/login") ||
             originalRequest.url.includes("/auth/register") ||
             originalRequest.url.includes("/auth/refresh-token");
 
-        // Access token expired
         if (
             error.response.status === 401 &&
             !originalRequest._retry &&
@@ -56,34 +41,27 @@ api.interceptors.response.use(
             originalRequest._retry = true;
 
             try {
-                const refreshResponse = await axios.post(
-                    "/api/auth/refresh-token",
-                    {},
-                    {
-                        withCredentials: true,
-                    }
-                );
+                const refresh = await api.post("/auth/refresh-token");
 
-                const newAccessToken =
-                    refreshResponse.data.accessToken;
+                const newToken = refresh.data.accessToken;
 
                 localStorage.setItem(
                     "accessToken",
-                    newAccessToken
+                    newToken
                 );
 
                 originalRequest.headers.Authorization =
-                    `Bearer ${newAccessToken}`;
+                    `Bearer ${newToken}`;
 
                 return api(originalRequest);
 
-            } catch (refreshError) {
+            } catch (err) {
 
                 localStorage.removeItem("accessToken");
 
                 window.location.href = "/login";
 
-                return Promise.reject(refreshError);
+                return Promise.reject(err);
             }
         }
 

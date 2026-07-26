@@ -5,6 +5,10 @@ import { addWorker } from '../controller/worker.controller.js';
 
 import { protect, isAdmin } from '../middleware/auth.middleware.js';
 
+import { uploadProfileImage } from '../controller/auth.controller.js';
+
+import upload from '../middleware/upload.middleware.js';
+
 
 /**
  * POST-api/auth/register
@@ -41,5 +45,13 @@ router.get('/me',protect,getMe);
 
 
 router.get('/profile',protect,profile)
+
+router.put(
+    "/uploadProfile",
+    protect,
+    upload.single("profile"),
+    uploadProfileImage
+);
+
 
 export default router;
