@@ -50,13 +50,13 @@ import {
   validateFarmForm,
   buildFarmPayload,
   getApiErrorMessage,
-} from "../../components/farm/farmConstants";
+} from "../../components/farm/FarmConstants";
 
 export default function MyFarm() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { farm, loading, error, success, otpSent } = useSelector(
-    (state) => state.farm
+    (state) => state.farm,
   );
 
   const [showRegisterFlow, setShowRegisterFlow] = useState(false);
@@ -125,7 +125,7 @@ export default function MyFarm() {
           longitude: pos.coords.longitude.toFixed(6),
         }));
       },
-      () => dispatch(setFarmError("Couldn't access your location."))
+      () => dispatch(setFarmError("Couldn't access your location.")),
     );
   };
 
@@ -165,7 +165,9 @@ export default function MyFarm() {
       setFieldErrors({});
     } catch (err) {
       dispatch(
-        setFarmError(getApiErrorMessage(err, "Couldn't verify OTP. Try again."))
+        setFarmError(
+          getApiErrorMessage(err, "Couldn't verify OTP. Try again."),
+        ),
       );
     } finally {
       setActionLoading(false);
@@ -204,9 +206,12 @@ export default function MyFarm() {
         <div className="mb-6 flex flex-col gap-1 animate-[fadeUp_0.4s_ease-out_both] sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="flex items-center gap-1.5 text-sm font-medium text-emerald-600">
-              <Leaf size={16} className="animate-pulse" /> Intelligent Agriculture
+              <Leaf size={16} className="animate-pulse" /> Intelligent
+              Agriculture
             </p>
-            <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">My Farm</h1>
+            <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+              My Farm
+            </h1>
           </div>
 
           {farm && !loading && (
@@ -227,14 +232,25 @@ export default function MyFarm() {
           )}
         </div>
 
-        <Banner type="success" message={success} onClose={() => dispatch(clearFarmSuccess())} />
-        <Banner type="error" message={error} onClose={() => dispatch(clearFarmError())} />
+        <Banner
+          type="success"
+          message={success}
+          onClose={() => dispatch(clearFarmSuccess())}
+        />
+        <Banner
+          type="error"
+          message={error}
+          onClose={() => dispatch(clearFarmError())}
+        />
 
         {/* Loading skeleton */}
         {loading && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-24 animate-pulse rounded-2xl border border-emerald-100 bg-emerald-50/60" />
+              <div
+                key={i}
+                className="h-24 animate-pulse rounded-2xl border border-emerald-100 bg-emerald-50/60"
+              />
             ))}
           </div>
         )}
@@ -249,8 +265,8 @@ export default function MyFarm() {
               You haven't registered a farm yet
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-gray-500">
-              Add your farm to unlock crop management, disease detection and weather
-              predictions tailored to your land.
+              Add your farm to unlock crop management, disease detection and
+              weather predictions tailored to your land.
             </p>
             <button
               onClick={() => setShowRegisterFlow(true)}
@@ -269,16 +285,23 @@ export default function MyFarm() {
                 <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
                   <ShieldCheck size={26} />
                 </div>
-                <h2 className="text-lg font-bold text-gray-900">Verify it's you</h2>
+                <h2 className="text-lg font-bold text-gray-900">
+                  Verify it's you
+                </h2>
                 <p className="mt-1 text-sm text-gray-500">
-                  We'll send a one-time code to your email before you register your farm.
+                  We'll send a one-time code to your email before you register
+                  your farm.
                 </p>
                 <button
                   onClick={handleSendOtp}
                   disabled={actionLoading}
                   className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 py-3 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:brightness-105 active:scale-95 disabled:opacity-60"
                 >
-                  {actionLoading ? <Loader2 size={18} className="animate-spin" /> : "Send OTP"}
+                  {actionLoading ? (
+                    <Loader2 size={18} className="animate-spin" />
+                  ) : (
+                    "Send OTP"
+                  )}
                 </button>
                 <button
                   onClick={() => setShowRegisterFlow(false)}
@@ -288,34 +311,56 @@ export default function MyFarm() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleCreateFarm} noValidate className="space-y-4">
+              <form
+                onSubmit={handleCreateFarm}
+                noValidate
+                className="space-y-4"
+              >
                 <div className="text-center">
-                  <h2 className="text-lg font-bold text-gray-900">Enter the 6-digit code</h2>
-                  <p className="mt-1 text-sm text-gray-500">Then tell us a bit about your farm.</p>
+                  <h2 className="text-lg font-bold text-gray-900">
+                    Enter the 6-digit code
+                  </h2>
+                  <p className="mt-1 text-sm text-gray-500">
+                    Then tell us a bit about your farm.
+                  </p>
                 </div>
 
                 <OtpInput value={otp} onChange={setOtp} />
                 {fieldErrors.otp && (
-                  <p className="text-center text-xs font-medium text-red-500">{fieldErrors.otp}</p>
+                  <p className="text-center text-xs font-medium text-red-500">
+                    {fieldErrors.otp}
+                  </p>
                 )}
 
                 <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
-                  <FormField label="Farm name" error={fieldErrors.farmName} className="sm:col-span-2">
+                  <FormField
+                    label="Farm name"
+                    error={fieldErrors.farmName}
+                    className="sm:col-span-2"
+                  >
                     <input
                       name="farmName"
                       value={form.farmName}
                       onChange={handleFormChange}
-                      className={fieldErrors.farmName ? inputErrorClass : inputClass}
+                      className={
+                        fieldErrors.farmName ? inputErrorClass : inputClass
+                      }
                     />
                   </FormField>
 
-                  <FormField label="Crop" error={fieldErrors.crop} className="sm:col-span-2">
+                  <FormField
+                    label="Crop"
+                    error={fieldErrors.crop}
+                    className="sm:col-span-2"
+                  >
                     <input
                       name="crop"
                       placeholder="e.g. Wheat"
                       value={form.crop}
                       onChange={handleFormChange}
-                      className={fieldErrors.crop ? inputErrorClass : inputClass}
+                      className={
+                        fieldErrors.crop ? inputErrorClass : inputClass
+                      }
                     />
                   </FormField>
 
@@ -324,7 +369,9 @@ export default function MyFarm() {
                       name="state"
                       value={form.state}
                       onChange={handleFormChange}
-                      className={fieldErrors.state ? inputErrorClass : inputClass}
+                      className={
+                        fieldErrors.state ? inputErrorClass : inputClass
+                      }
                     />
                   </FormField>
 
@@ -333,16 +380,24 @@ export default function MyFarm() {
                       name="district"
                       value={form.district}
                       onChange={handleFormChange}
-                      className={fieldErrors.district ? inputErrorClass : inputClass}
+                      className={
+                        fieldErrors.district ? inputErrorClass : inputClass
+                      }
                     />
                   </FormField>
 
-                  <FormField label="Village" error={fieldErrors.village} className="sm:col-span-2">
+                  <FormField
+                    label="Village"
+                    error={fieldErrors.village}
+                    className="sm:col-span-2"
+                  >
                     <input
                       name="village"
                       value={form.village}
                       onChange={handleFormChange}
-                      className={fieldErrors.village ? inputErrorClass : inputClass}
+                      className={
+                        fieldErrors.village ? inputErrorClass : inputClass
+                      }
                     />
                   </FormField>
 
@@ -354,53 +409,86 @@ export default function MyFarm() {
                       step="0.01"
                       value={form.area}
                       onChange={handleFormChange}
-                      className={fieldErrors.area ? inputErrorClass : inputClass}
+                      className={
+                        fieldErrors.area ? inputErrorClass : inputClass
+                      }
                     />
                   </FormField>
 
                   <FormField label="Unit">
-                    <select name="areaUnit" value={form.areaUnit} onChange={handleFormChange} className={inputClass}>
+                    <select
+                      name="areaUnit"
+                      value={form.areaUnit}
+                      onChange={handleFormChange}
+                      className={inputClass}
+                    >
                       {AREA_UNITS.map((u) => (
-                        <option key={u} value={u}>{u}</option>
+                        <option key={u} value={u}>
+                          {u}
+                        </option>
                       ))}
                     </select>
                   </FormField>
 
                   <FormField label="Soil type">
-                    <select name="soilType" value={form.soilType} onChange={handleFormChange} className={inputClass}>
+                    <select
+                      name="soilType"
+                      value={form.soilType}
+                      onChange={handleFormChange}
+                      className={inputClass}
+                    >
                       {SOIL_TYPES.map((s) => (
-                        <option key={s} value={s}>{s}</option>
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
                       ))}
                     </select>
                   </FormField>
 
                   <FormField label="Irrigation type">
-                    <select name="irrigationType" value={form.irrigationType} onChange={handleFormChange} className={inputClass}>
+                    <select
+                      name="irrigationType"
+                      value={form.irrigationType}
+                      onChange={handleFormChange}
+                      className={inputClass}
+                    >
                       {IRRIGATION_TYPES.map((s) => (
-                        <option key={s} value={s}>{s}</option>
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
                       ))}
                     </select>
                   </FormField>
 
-                  <FormField label="Latitude (optional)" error={fieldErrors.latitude}>
+                  <FormField
+                    label="Latitude (optional)"
+                    error={fieldErrors.latitude}
+                  >
                     <input
                       name="latitude"
                       type="number"
                       step="any"
                       value={form.latitude}
                       onChange={handleFormChange}
-                      className={fieldErrors.latitude ? inputErrorClass : inputClass}
+                      className={
+                        fieldErrors.latitude ? inputErrorClass : inputClass
+                      }
                     />
                   </FormField>
 
-                  <FormField label="Longitude (optional)" error={fieldErrors.longitude}>
+                  <FormField
+                    label="Longitude (optional)"
+                    error={fieldErrors.longitude}
+                  >
                     <input
                       name="longitude"
                       type="number"
                       step="any"
                       value={form.longitude}
                       onChange={handleFormChange}
-                      className={fieldErrors.longitude ? inputErrorClass : inputClass}
+                      className={
+                        fieldErrors.longitude ? inputErrorClass : inputClass
+                      }
                     />
                   </FormField>
                 </div>
@@ -418,7 +506,11 @@ export default function MyFarm() {
                   disabled={actionLoading}
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 py-3 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:brightness-105 active:scale-95 disabled:opacity-50"
                 >
-                  {actionLoading ? <Loader2 size={18} className="animate-spin" /> : "Verify & Create Farm"}
+                  {actionLoading ? (
+                    <Loader2 size={18} className="animate-spin" />
+                  ) : (
+                    "Verify & Create Farm"
+                  )}
                 </button>
               </form>
             )}
@@ -429,9 +521,16 @@ export default function MyFarm() {
         {!loading && farm && (
           <div className="space-y-6">
             <div className="animate-[fadeUp_0.45s_ease-out_both] relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500 via-green-600 to-emerald-700 p-6 text-white shadow-lg sm:p-8">
-              <Leaf size={140} className="pointer-events-none absolute -right-6 -top-6 rotate-12 text-white/10" />
-              <p className="text-sm font-medium text-emerald-50/80">Farm overview</p>
-              <h2 className="mt-1 text-2xl font-bold sm:text-3xl">{farm.farmName}</h2>
+              <Leaf
+                size={140}
+                className="pointer-events-none absolute -right-6 -top-6 rotate-12 text-white/10"
+              />
+              <p className="text-sm font-medium text-emerald-50/80">
+                Farm overview
+              </p>
+              <h2 className="mt-1 text-2xl font-bold sm:text-3xl">
+                {farm.farmName}
+              </h2>
               <p className="mt-2 flex items-center gap-1.5 text-sm text-emerald-50/90">
                 <MapPin size={15} />
                 {locationLine || "Location not set"}
@@ -449,16 +548,39 @@ export default function MyFarm() {
               <StatCard
                 icon={Ruler}
                 label="Farm size"
-                value={farm.area ? `${farm.area} ${farm.areaUnit}${Number(farm.area) > 1 ? "s" : ""}` : null}
+                value={
+                  farm.area
+                    ? `${farm.area} ${farm.areaUnit}${Number(farm.area) > 1 ? "s" : ""}`
+                    : null
+                }
                 delay={60}
               />
-              <StatCard icon={Sprout} label="Soil type" value={farm.soilType} delay={120} />
-              <StatCard icon={Droplets} label="Irrigation" value={farm.irrigationType} delay={180} />
-              <StatCard icon={MapPin} label="District" value={farm.district} delay={240} />
+              <StatCard
+                icon={Sprout}
+                label="Soil type"
+                value={farm.soilType}
+                delay={120}
+              />
+              <StatCard
+                icon={Droplets}
+                label="Irrigation"
+                value={farm.irrigationType}
+                delay={180}
+              />
+              <StatCard
+                icon={MapPin}
+                label="District"
+                value={farm.district}
+                delay={240}
+              />
               <StatCard
                 icon={Calendar}
                 label="Registered"
-                value={farm.createdAt ? new Date(farm.createdAt).toLocaleDateString() : null}
+                value={
+                  farm.createdAt
+                    ? new Date(farm.createdAt).toLocaleDateString()
+                    : null
+                }
                 delay={300}
               />
             </div>
