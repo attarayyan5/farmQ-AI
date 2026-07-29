@@ -11,7 +11,7 @@ const userSchema=new mongoose.Schema({
     },
     phone:{
         type:Number,
-        required:[true,"Moccbile No IS REQUIRED"]
+        
     },
     password:{
         type:String,
@@ -23,10 +23,7 @@ const userSchema=new mongoose.Schema({
         default: "farmer",
     },
 
-    refreshToken: {
-        type: String,
-        default:null
-    },
+
     profileImage: {
     type: String,
     default: "",

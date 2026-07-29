@@ -3,12 +3,21 @@ import config from '../config/config.js'
 import User from '../models/user.model.js'
 
 
-export const generateAccessToken=(userId,role)=>{
+export const generateAccessToken = (
+    userId,
+    role,
+    sessionId
+) => {
+
     return jwt.sign(
-        {userId,role},
+        {
+            userId,
+            role,
+            sessionId,
+        },
         config.ACCESS_TOKEN_SECRET,
         {
-            expiresIn:'15m'
+            expiresIn: "15m",
         }
     );
 

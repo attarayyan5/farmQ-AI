@@ -5,6 +5,8 @@ import { addWorker } from '../controller/worker.controller.js';
 
 import { protect, isAdmin } from '../middleware/auth.middleware.js';
 
+import { logoutAllDevices } from '../controller/auth.controller.js';
+
 import upload from "../middleware/multer.middleware.js";
 
 
@@ -34,6 +36,7 @@ router.post('/refresh-token',refreshAccessToken);
 
 router.post('/logout',logout);
 
+router.post('/logoutAll',protect,logoutAllDevices)
 /**
  * GET-api/auth/me
 */
@@ -52,4 +55,5 @@ router.put(
     upload.single("profile"),
     uploadProfileImage
 );
+
 export default router;
